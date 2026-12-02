@@ -13,6 +13,7 @@ import data_management as dm
 import http_handler as hh
 import admin_handler as ah
 import logging_manager as lm
+import qr_code
 
 
 regex_ip = re.compile("(?<=inet )[12]?[0-9][0-9]?\\.[12]?[0-9][0-9]?\\.[12]?[0-9][0-9]?\\.[12]?[0-9][0-9]?(?=/)")
@@ -140,9 +141,13 @@ if __name__ == '__main__':
     if not dm.load_data():
         print('\033[91m', "No config found! creating default.", '\033[0m')
         exit(1)
-    admin_url = "http://" + dm.config.get("server", "host") + ":" + dm.config.get("server", "port") + "/admin"
+    ip = dm.config.get("server", "host")
+    if ip == "255.255.255.255":
+        ip = get_ip()
+    admin_url = "http://" + ip + ":" + dm.config.get("server", "port") + "/admin"
     lm.log("STARTED AT:", dm.get_timestamp(), msg_type=lm.LogType.SystemInfo)
     lm.log("Visit Admin Panel at:", admin_url, msg_type=lm.LogType.SystemInfo)
+    qr_code.print_bitmap(qr_code.encode(admin_url))
     discovery_thread = Thread(target=udp_server_discovery)
     discovery_thread.daemon = True
     discovery_thread.start()
